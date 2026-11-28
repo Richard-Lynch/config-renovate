@@ -1,0 +1,7 @@
+// For repos generated from template-python-app: extends the default policy and keeps Renovate out of
+// template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>Richard-Lynch/renovate-config"],
+  ignorePaths: [".devcontainer/**", ".github/workflows/**", ".pre-commit-config.yaml", "Dockerfile"],
+}

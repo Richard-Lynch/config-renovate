@@ -1,0 +1,24 @@
+// Richard-Lynch/renovate-config: shared policy, read live by Renovate on every run (AU3).
+// minimumReleaseAge is NOT set here: each repo renders it from template-python-app's cooldown_days
+// constant, next to [tool.uv] exclude-newer, so the two can't disagree (D2).
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests"],
+  schedule: ["before 6am on monday"],
+  lockFileMaintenance: { enabled: true, schedule: ["before 6am on monday"] },
+  packageRules: [
+    { matchManagers: ["copier"], groupName: "template-python-app", schedule: ["at any time"] },
+    { matchPackageNames: ["ruff", "pyrefly", "ty"], groupName: "python tooling" },
+    { matchUpdateTypes: ["patch", "minor"], matchDepTypes: ["dependency-groups"], automerge: true },
+  ],
+  customManagers: [
+    {
+      // ARG pins annotated `# renovate: datasource=... depName=...` (Dockerfile and the template's Dockerfile.jinja)
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)Dockerfile(\\.jinja)?$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG \\S+?_VERSION=(?<currentValue>\\S+)",
+      ],
+    },
+  ],
+}
