@@ -1,4 +1,4 @@
-// Richard-Lynch/renovate-config: shared policy, read live by Renovate on every run (AU3).
+// Richard-Lynch/config-renovate: shared policy, read live by Renovate on every run (AU3).
 // minimumReleaseAge is NOT set here: each repo renders it from template-python-app's cooldown_days
 // constant, next to [tool.uv] exclude-newer, so the two can't disagree (D2).
 {
