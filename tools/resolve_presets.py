@@ -71,10 +71,11 @@ def main() -> int:
         subprocess.run(
             [*git, "commit", "--quiet", "--no-verify", "-m", "presets"], check=True
         )
+        github = token()
         result = subprocess.run(
             [
-                "npx",
-                "--yes",
+                # the Makefile's pinned Node (`make lint` exports NPX)
+                *os.environ.get("NPX", "npx --yes").split(),
                 "--package",
                 RENOVATE,
                 "--",
@@ -85,7 +86,8 @@ def main() -> int:
             cwd=repo,
             env={
                 **os.environ,
-                "RENOVATE_TOKEN": token(),
+                "RENOVATE_TOKEN": github,  # fetches the presets
+                "GITHUB_COM_TOKEN": github,  # github.com lookups, which local mode has no token for
                 "LOG_FORMAT": "json",
                 "LOG_LEVEL": "warn",
             },
@@ -98,8 +100,6 @@ def main() -> int:
         for line in result.stdout.splitlines()
         if line.startswith("{")
         and json.loads(line).get("level", 0) >= WARN
-        # the CLI's own advisory about the host's node version, not about the presets
-        and "Unsupported node environment" not in json.loads(line).get("msg", "")
     ]
     for line in problems:
         print(line, file=sys.stderr)
