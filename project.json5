@@ -2,6 +2,6 @@
 // template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>Richard-Lynch/config-renovate"],
+  extends: ["github>Richard-Lynch/config-renovate:default.json5"],
   ignorePaths: [".devcontainer/**", ".github/workflows/**", ".pre-commit-config.yaml", "Dockerfile"],
 }

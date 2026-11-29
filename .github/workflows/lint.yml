@@ -18,3 +18,5 @@ jobs:
         with:
           node-version: lts/*
       - run: make lint
+        env:
+          GH_TOKEN: ${{ github.token }} # resolve_presets.py fetches the presets as Renovate does

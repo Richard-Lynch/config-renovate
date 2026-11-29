@@ -9,8 +9,9 @@ MAKEFLAGS += --no-builtin-rules --no-print-directory
 help: ## list targets (`make` alone)
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
-lint: ## Renovate's own validator over the presets, strict (what CI runs)
+lint: ## Renovate's validator over the presets, then real Renovate resolving them (what CI runs)
 	npx --yes --package renovate@44.257.5 -- renovate-config-validator --strict --no-global default.json5 project.json5 renovate.json5
+	python3 tools/resolve_presets.py
 
 repo-check: ## diff GitHub's rulesets and settings against .github/ (read-only)
 	@python3 tools/repo.py check
