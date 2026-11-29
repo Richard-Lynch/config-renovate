@@ -3,7 +3,12 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>Richard-Lynch/config-renovate:default.json5"],
-  ignorePaths: [".devcontainer/**", ".github/workflows/**", ".pre-commit-config.yaml", "Dockerfile"],
+  // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
+  // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
+  // substring of a real path, which leaves only the root-anchored glob match.
+  ignorePaths: [".devcontainer/**", ".github/workflows/**", "[.]pre-commit-config.yaml", "[D]ockerfile"],
+  // Template-owned: the template pins its own tools; nothing to extract from renovate-config presets.
+  "renovate-config-presets": { enabled: false },
   packageRules: [
     {
       // copier's `gh:owner/repo` shorthand is not a git URL, so the copier manager's git-tags lookup

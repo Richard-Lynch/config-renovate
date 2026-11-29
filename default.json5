@@ -8,6 +8,15 @@
   lockFileMaintenance: { enabled: true, schedule: ["before 6am on monday"] },
   packageRules: [
     { matchManagers: ["copier"], groupName: "template-python-app", schedule: ["at any time"] },
+    {
+      // Our own tools (devkit-core, workflows-python, ...): no cooldown, no digest pins, one grouped PR
+      // (majors split out by Renovate into major-own-tools).
+      matchPackageNames: ["/^Richard-Lynch\\//"],
+      minimumReleaseAge: null,
+      pinDigests: false,
+      groupName: "own tools",
+      schedule: ["at any time"],
+    },
     { matchPackageNames: ["ruff", "pyrefly", "ty"], groupName: "python tooling" },
     { matchUpdateTypes: ["patch", "minor"], matchDepTypes: ["dependency-groups"], automerge: true },
   ],
