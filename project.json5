@@ -12,6 +12,8 @@
       matchDepNames: ["/^gh:/"],
       overrideDatasource: "github-tags",
       overridePackageName: "{{{replace '^gh:' '' depName}}}",
+      // Our own template, not third-party code: the supply-chain cooldown does not apply (AU1).
+      minimumReleaseAge: null,
     },
     {
       // The Python minor is a copier answer (D16) and .python-version is template-owned: it changes
