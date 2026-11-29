@@ -8,3 +8,8 @@ Shared Renovate presets.
 | R2 | `project.json5` | `github>Richard-Lynch/config-renovate:project` | Repos generated from template-python-app: adds `ignorePaths` for template-owned files |
 
 Project repos render `minimumReleaseAge` themselves from the template's `cooldown_days` constant.
+
+## Working here
+
+`make` lists the targets. `make lint` is exactly what CI runs; `make repo-check` / `make repo-apply`
+diff and apply the rulesets and settings in `.github/` (the same `tools/repo.py` every repo carries).
