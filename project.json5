@@ -4,4 +4,21 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>Richard-Lynch/config-renovate:default.json5"],
   ignorePaths: [".devcontainer/**", ".github/workflows/**", ".pre-commit-config.yaml", "Dockerfile"],
+  packageRules: [
+    {
+      // copier's `gh:owner/repo` shorthand is not a git URL, so the copier manager's git-tags lookup
+      // finds nothing and template releases never arrive. Look the tags up on GitHub instead.
+      matchManagers: ["copier"],
+      matchDepNames: ["/^gh:/"],
+      overrideDatasource: "github-tags",
+      overridePackageName: "{{{replace '^gh:' '' depName}}}",
+    },
+    {
+      // The Python minor is a copier answer (D16) and .python-version is template-owned: it changes
+      // through the template, never as a Renovate bump that the next `make update` would revert.
+      matchManagers: ["pep621", "pyenv"],
+      matchDepNames: ["python"],
+      enabled: false,
+    },
+  ],
 }
