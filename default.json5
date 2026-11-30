@@ -19,7 +19,38 @@
     },
     { matchPackageNames: ["ruff", "pyrefly", "ty"], groupName: "python tooling" },
     { matchUpdateTypes: ["patch", "minor"], matchDepTypes: ["dependency-groups"], automerge: true },
+    {
+      // One Node line: the runtime image (Dockerfile FROM, or a marked pin in a Python tool, below),
+      // package.json engines.node and @types/node move in one PR, so the types never allow APIs the
+      // runtime lacks. All three use node versioning (config:recommended's workarounds), which only
+      // offers LTS majors, so a major arrives for all three at once (as major-node toolchain).
+      matchDatasources: ["docker", "node-version", "npm"],
+      matchDepNames: ["node", "@types/node"],
+      groupName: "node toolchain",
+    },
+    {
+      // Docker Hub's tag API (the only source of image timestamps) refuses deep anonymous paging, so
+      // the image can arrive without one. Required, it would stay pending forever and Renovate would
+      // drop it from the group, leaving engines and @types/node ahead of the runtime. A runtime ahead
+      // of its types is harmless, and the release it tracks is aged on engines.node (node-version).
+      matchDatasources: ["docker"],
+      matchDepNames: ["node"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      // typescript-eslint pins a TypeScript range (e.g. <6.1.0): a TypeScript bump alone fails the
+      // lock file, so the two move together, and a TypeScript major waits for approval on the
+      // Dependency Dashboard until typescript-eslint's peer range allows it.
+      matchPackageNames: ["typescript", "typescript-eslint", "@typescript-eslint/**"],
+      groupName: "typescript",
+    },
+    { matchPackageNames: ["typescript"], matchUpdateTypes: ["major"], dependencyDashboardApproval: true },
   ],
+  // npm installs with --before=<now - minimumReleaseAge>, but falls back to installing without it
+  // when the lock file already holds a too-new package, and keys it to each update's own age, so a
+  // transitive dependency can land inside the cooldown. Sync passes the repo's minimumReleaseAge on
+  // every lock file npm writes, lock file maintenance included, with no fallback.
+  npm: { minimumReleaseAgePackageManagerSync: true },
   customManagers: [
     {
       // ARG pins annotated `# renovate: datasource=... depName=...` (Dockerfile and the template's Dockerfile.jinja)
@@ -27,6 +58,19 @@
       managerFilePatterns: ["/(^|/)Dockerfile(\\.jinja)?$/"],
       matchStrings: [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG \\S+?_VERSION=(?<currentValue>\\S+)",
+      ],
+    },
+    {
+      // A pin in any Python file, opted in by the same marker on the line above a string literal:
+      //   # renovate: datasource=docker depName=node
+      //   IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
+      // updates the tag and digest together (a plain "1.2.3" works for other datasources). The whole
+      // pin must be one literal: a digest interpolated from another constant does not match at all,
+      // rather than having its tag bumped under a stale digest.
+      customType: "regex",
+      managerFilePatterns: ["/\\.py$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n[^\\n]*?[\"'](?:[^\"'\\s:@]+:)?(?<currentValue>[^\"'\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?[\"']",
       ],
     },
   ],
