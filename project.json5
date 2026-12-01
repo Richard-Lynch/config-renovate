@@ -6,6 +6,9 @@
   // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
   // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
   // substring of a real path, which leaves only the root-anchored glob match.
+  // The v1 (template-python-app) layout only: template-core v2 repos render their own ignorePaths, one
+  // entry per owned file (template-core D93), which replaces this list (ignorePaths is not mergeable).
+  // Delete it once no v1 repo extends this preset.
   ignorePaths: [".devcontainer/**", ".github/workflows/**", "[.]pre-commit-config.yaml", "[D]ockerfile"],
   // Template-owned: the template pins its own tools; nothing to extract from renovate-config presets.
   "renovate-config": { enabled: false },
