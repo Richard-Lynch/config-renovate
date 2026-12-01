@@ -17,6 +17,14 @@ A pin Renovate can't otherwise see opts in with a marker on the line above it: a
 IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 ```
 
+## Releasing
+
+`make release VERSION=vX.Y.Z [ARGS=--dry-run]` on the host (the `release` skill drives it), after
+the change is squash-merged and main is green: it tags main (annotated) and pushes the tag. It
+refuses unless main is clean, at origin and green, the version is newer than the last tag, and a
+preset changed (`.github/release-rules.json`). `make test` tests it. Repos follow `main` until they
+pin a tag (template-core plan §8).
+
 ## Working here
 
 `make` lists the targets. `make lint` is exactly what CI runs; `make repo-check` / `make repo-apply`
