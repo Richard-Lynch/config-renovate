@@ -1,3 +1,6 @@
 {
-  "shipped": ["default.json5", "project.json5"]
+  "template_owned": [],
+  "shipped": ["default.json5", "project.json5"],
+  "pin_files": [],
+  "pin_line": "^$"
 }

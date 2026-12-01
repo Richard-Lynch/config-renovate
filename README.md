@@ -21,8 +21,9 @@ IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 
 `make release VERSION=vX.Y.Z [ARGS=--dry-run]` on the host (the `release` skill drives it), after
 the change is squash-merged and main is green: it tags main (annotated) and pushes the tag. It
+is devkit-core's `dk release tag` at the pinned commit (`DEVKIT_CORE_REF` in the Makefile). It
 refuses unless main is clean, at origin and green, the version is newer than the last tag, and a
-preset changed (`.github/release-rules.json`). `make test` tests it. Repos follow `main` until they
+preset changed (`.github/release-rules.json`). dk's own tests cover it. Repos follow `main` until they
 pin a tag (template-core plan §8).
 
 ## Working here
