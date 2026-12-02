@@ -2,4 +2,14 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>Richard-Lynch/config-renovate:default.json5"],
   minimumReleaseAge: "7 days", // the fleet cooldown (template-python-app copier.yml cooldown_days)
+  customManagers: [
+    {
+      customType: "regex",
+      description: "devkit-core pinned by commit in the Makefile, its version in the comment above",
+      managerFilePatterns: ["/(^|/)Makefile$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>git-tags) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) version=(?<currentValue>\\S+)\\s+\\S+_REF := (?<currentDigest>[0-9a-f]{40})",
+      ],
+    },
+  ],
 }

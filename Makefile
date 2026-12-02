@@ -4,9 +4,13 @@ SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
 MAKEFLAGS += --no-builtin-rules --no-print-directory
 .DEFAULT_GOAL := help
-.PHONY: help lint repo-check repo-apply
+.PHONY: help lint release repo-check repo-apply
 # One pinned Node for every npx here and in CI (the host's may be older than Renovate supports),
 # with its own npm cache so native modules built for another Node are never reused.
+# devkit-core's `dk` (behaviour: `make release`), pinned by commit with its tag in the comment;
+# renovate.json5's git-tags manager bumps both.
+# renovate: datasource=git-tags depName=Richard-Lynch/devkit-core packageName=https://github.com/Richard-Lynch/devkit-core version=v0.4.0
+DEVKIT_CORE_REF := 5bb798f919797e2b5315bcdd8c24ba000c5a96d7
 export NPX := uvx --from nodejs-wheel==24.19.0 npx --yes --cache $(HOME)/.cache/config-renovate/npm
 
 help: ## list targets (`make` alone)
@@ -15,6 +19,10 @@ help: ## list targets (`make` alone)
 lint: ## Renovate's validator over the presets, then real Renovate resolving them (what CI runs)
 	$(NPX) --package renovate@44.257.5 -- renovate-config-validator --strict --no-global default.json5 project.json5 renovate.json5
 	python3 tools/resolve_presets.py
+
+release: ## host: tag a green main whose presets changed (devkit-core's `dk release tag`): VERSION=vX.Y.Z [ARGS=--dry-run]
+	$(if $(VERSION),,$(error VERSION is required, e.g. make release VERSION=v1.0.0))
+	uvx --from git+https://github.com/Richard-Lynch/devkit-core@$(DEVKIT_CORE_REF) --python 3.14 dk release tag $(VERSION) $(ARGS)
 
 repo-check: ## diff GitHub's rulesets and settings against .github/ (read-only)
 	@python3 tools/repo.py check
