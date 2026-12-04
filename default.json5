@@ -10,8 +10,9 @@
     { matchManagers: ["copier"], groupName: "template-python-app", schedule: ["at any time"] },
     {
       // Our own tools (devkit-core, workflows-python, ...): no cooldown, no digest pins, one grouped PR
-      // (majors split out by Renovate into major-own-tools).
-      matchPackageNames: ["/^Richard-Lynch\\//"],
+      // (majors split out by Renovate into major-own-tools). A git-tags pin (devkit-core's
+      // `# renovate:` ARG, an ansible-galaxy git collection) names its git URL as packageName.
+      matchPackageNames: ["/^Richard-Lynch\\//", "/^https://github\\.com/Richard-Lynch//"],
       minimumReleaseAge: null,
       pinDigests: false,
       groupName: "own tools",
