@@ -9,8 +9,8 @@ MAKEFLAGS += --no-builtin-rules --no-print-directory
 # with its own npm cache so native modules built for another Node are never reused.
 # devkit-core's `dk` (behaviour: `make release`), pinned by commit with its tag in the comment;
 # renovate.json5's git-tags manager bumps both.
-# renovate: datasource=git-tags depName=Richard-Lynch/devkit-core packageName=https://github.com/Richard-Lynch/devkit-core version=v0.4.0
-DEVKIT_CORE_REF := 5bb798f919797e2b5315bcdd8c24ba000c5a96d7
+# renovate: datasource=git-tags depName=Richard-Lynch/devkit-core packageName=https://github.com/Richard-Lynch/devkit-core version=v0.6.1
+DEVKIT_CORE_REF := 8bd07ad83be27f6bbf465c4d41989217e33438ce
 export NPX := uvx --from nodejs-wheel==24.19.0 npx --yes --cache $(HOME)/.cache/config-renovate/npm
 
 help: ## list targets (`make` alone)
