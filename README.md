@@ -17,6 +17,16 @@ A pin Renovate can't otherwise see opts in with a marker on the line above it: a
 IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 ```
 
+## Owner
+
+The GitHub owner is named in one place, `OWNER` in `tools/owner.py`, and spelt out only in the files
+its `FILES` list holds (the presets' and this repo's `extends`, the Makefile's devkit-core pin, the
+release skill, this README); `tools/resolve_presets.py` reads it from there. `make lint` fails on an
+owner literal anywhere else. The one deliberate exception is `default.json5`'s own-tools matcher,
+which accepts both owners while the fleet moves to the org (`tools/test_presets.py`). Moving this
+repo is `python3 tools/owner.py set <new-owner>` in a PR merged right after the transfer, then a
+release; consumers then change their `extends` to the new owner.
+
 ## Releasing
 
 `make release VERSION=vX.Y.Z [ARGS=--dry-run]` on the host (the `release` skill drives it), after
@@ -28,5 +38,5 @@ pin a tag (template-core plan §8).
 
 ## Working here
 
-`make` lists the targets. `make lint` is exactly what CI runs; `make repo-check` / `make repo-apply`
+`make` lists the targets. `make lint` (the validator, the owner check and tests, real Renovate resolving the presets) is exactly what CI runs; `make repo-check` / `make repo-apply`
 diff and apply the rulesets and settings in `.github/` (the same `tools/repo.py` every repo carries).

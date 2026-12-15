@@ -1,4 +1,4 @@
-// Richard-Lynch/config-renovate: shared policy, read live by Renovate on every run (AU3).
+// config-renovate: shared policy, read live by Renovate on every run (AU3).
 // minimumReleaseAge is NOT set here: each repo renders it from template-python-app's cooldown_days
 // constant, next to [tool.uv] exclude-newer, so the two can't disagree (D2).
 {
@@ -12,7 +12,8 @@
       // Our own tools (devkit-core, workflows-python, ...): no cooldown, no digest pins, one grouped PR
       // (majors split out by Renovate into major-own-tools). A git-tags pin (devkit-core's
       // `# renovate:` ARG, an ansible-galaxy git collection) names its git URL as packageName.
-      matchPackageNames: ["/^Richard-Lynch\\//", "/^https://github\\.com/Richard-Lynch//"],
+      // Both owners while the fleet moves to the org (tools/test_presets.py; the old one goes in cleanup C1).
+      matchPackageNames: ["/^(https://github\\.com/)?(Richard-Lynch|code-is-magic)//"],
       minimumReleaseAge: null,
       pinDigests: false,
       groupName: "own tools",
