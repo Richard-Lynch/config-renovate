@@ -18,6 +18,8 @@ help: ## list targets (`make` alone)
 
 lint: ## Renovate's validator over the presets, then real Renovate resolving them (what CI runs)
 	$(NPX) --package renovate@44.257.5 -- renovate-config-validator --strict --no-global default.json5 project.json5 renovate.json5
+	python3 tools/owner.py check
+	python3 -m unittest discover -s tools -p 'test_*.py'
 	python3 tools/resolve_presets.py
 
 release: ## host: tag a green main whose presets changed (devkit-core's `dk release tag`): VERSION=vX.Y.Z [ARGS=--dry-run]

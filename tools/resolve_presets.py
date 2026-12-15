@@ -14,6 +14,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from owner import OWNER
+
 RENOVATE = "renovate@44.257.5"
 PRESETS = ("default.json5", "project.json5")
 WARN = 40  # bunyan level
@@ -48,14 +50,16 @@ def token() -> str:
     return found
 
 
+def extends(owner: str, at: str) -> list[str]:
+    """The `extends` a consumer writes for every preset, at one commit (tools/owner.py's OWNER)."""
+    return [f"github>{owner}/config-renovate:{preset}#{at}" for preset in PRESETS]
+
+
 def main() -> int:
     at = ref()
-    extends = [
-        f"github>Richard-Lynch/config-renovate:{preset}#{at}" for preset in PRESETS
-    ]
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
-        (repo / "renovate.json").write_text(json.dumps({"extends": extends}))
+        (repo / "renovate.json").write_text(json.dumps({"extends": extends(OWNER, at)}))
         # --platform=local reads committed files only
         git = [
             "git",
