@@ -16,11 +16,11 @@ export NPX := uvx --from nodejs-wheel==24.19.0 npx --yes --cache $(HOME)/.cache/
 help: ## list targets (`make` alone)
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
-lint: ## Renovate's validator over the presets, then real Renovate resolving them (what CI runs)
+lint: ## Renovate's validator over the presets, then real Renovate resolving them (what CI runs); REF=vX.Y.Z resolves that release
 	$(NPX) --package renovate@44.257.5 -- renovate-config-validator --strict --no-global default.json5 project.json5 renovate.json5
 	python3 tools/owner.py check
 	python3 -m unittest discover -s tools -p 'test_*.py'
-	python3 tools/resolve_presets.py
+	python3 tools/resolve_presets.py $(REF)
 
 release: ## host: tag a green main whose presets changed (devkit-core's `dk release tag`): VERSION=vX.Y.Z [ARGS=--dry-run]
 	$(if $(VERSION),,$(error VERSION is required, e.g. make release VERSION=v1.0.0))
