@@ -2,7 +2,11 @@
 // template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>Richard-Lynch/config-renovate:default.json5"],
+  // A relative reference: Renovate reads default.json5 from the repository and the tag this file was
+  // read from, so a consumer pinned to `...:project.json5#vX.Y.Z` gets both files at vX.Y.Z and one
+  // with no tag gets both from main (README, Pinning a release). Never an absolute coordinate: with
+  // no tag it follows main under a pinned consumer, and with one it is wrong after every release.
+  extends: ["./default.json5"],
   // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
   // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
   // substring of a real path, which leaves only the root-anchored glob match.

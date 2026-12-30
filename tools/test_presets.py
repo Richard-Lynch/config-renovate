@@ -73,11 +73,13 @@ class Coordinates(unittest.TestCase):
     def test_resolves_at_the_current_owner(self) -> None:
         self.assertEqual(resolve_presets.OWNER, owner.OWNER)
 
-    def test_presets_extend_the_current_owner(self) -> None:
+    def test_this_repo_extends_the_current_owner(self) -> None:
         coordinate = f'"github>{owner.OWNER}/config-renovate:default.json5"'
-        for preset in ("project.json5", "renovate.json5"):
-            with self.subTest(preset=preset):
-                self.assertIn(coordinate, (ROOT / preset).read_text())
+        self.assertIn(coordinate, (ROOT / "renovate.json5").read_text())
+
+    def test_project_reaches_default_by_a_relative_reference(self) -> None:
+        # It inherits the tag a consumer pins; an absolute coordinate follows main or goes stale.
+        self.assertIn('extends: ["./default.json5"],', (ROOT / "project.json5").read_text())
 
 
 if __name__ == "__main__":

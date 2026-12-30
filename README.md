@@ -29,7 +29,7 @@ IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
 ## Owner
 
 The GitHub owner is named in one place, `OWNER` in `tools/owner.py`, and spelt out only in the files
-its `FILES` list holds (the presets' and this repo's `extends`, the Makefile's devkit-core pin, the
+its `FILES` list holds (this repo's own `extends`, the Makefile's devkit-core pin, the
 release skill, this README); `tools/resolve_presets.py` reads it from there. `make lint` fails on an
 owner literal anywhere else. The deliberate exceptions are `default.json5`'s own-tools matcher and
 `project.json5`'s own-templates matcher, which accept both owners while the fleet moves to the org
