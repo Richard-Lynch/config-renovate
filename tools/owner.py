@@ -31,8 +31,9 @@ FILES = (
     "renovate.json5",
 )
 # Files that may carry a dual-owner line.
-# default.json5's own-tools matcher accepts both owners until the last repo has moved (cleanup C1).
-DUAL: tuple[str, ...] = ("default.json5",)
+# default.json5's own-tools matcher and project.json5's own-templates matcher accept both owners until
+# the last repo has moved (cleanup C1).
+DUAL: tuple[str, ...] = ("default.json5", "project.json5")
 
 ROOT = Path(__file__).resolve().parents[1]
 SELF = ("tools/owner.py", "tools/test_owner.py")
