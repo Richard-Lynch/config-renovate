@@ -17,11 +17,21 @@ from resolve_presets import npx
 
 ROOT = Path(__file__).resolve().parents[1]
 COOLDOWN = "7 days"
-OWN = tuple(f"gh:{known}/template-example" for known in owner.KNOWN)
+# GitHub owner names are case-insensitive, so every spelling of ours is ours.
+SPELLINGS = tuple(
+    dict.fromkeys(
+        spelling
+        for known in owner.KNOWN
+        for spelling in (known, known.lower(), known.upper())
+    )
+)
+OWN = tuple(f"gh:{name}/template-example" for name in SPELLINGS)
 THIRD_PARTY = (
     "gh:someone/template-example",
-    *(f"gh:{known}-fork/template-example" for known in owner.KNOWN),
-    *(f"gh:someone/{known}" for known in owner.KNOWN),
+    *(f"gh:{name}-fork/template-example" for name in SPELLINGS),
+    *(f"gh:not-{name}/template-example" for name in SPELLINGS),
+    *(f"gh:someone/{name}" for name in SPELLINGS),
+    *(f"gh:someone/{name}/template-example" for name in SPELLINGS),
 )
 
 # stdin: {default, project, cooldown, answers: {template: file text}}; stdout: {template: outcome}.
