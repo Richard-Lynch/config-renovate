@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Release config-renovate (template-core L5, fleet F1)
 
 The plan (template-core plan §8) is that repos extend these presets at an exact tag
-(`github>Richard-Lynch/config-renovate:default.json5#vX.Y.Z`) that Renovate bumps. Until that pin
+(`github>code-is-magic/config-renovate:default.json5#vX.Y.Z`) that Renovate bumps. Until that pin
 exists, repos follow `main`, and a release only marks a known-good state.
 `make release` runs on the host (it pushes a tag as you), so each run needs the user's approval.
 

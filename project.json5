@@ -2,7 +2,7 @@
 // template-owned files. Those change only via the copier PR (AU1), else every update conflicts.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["github>Richard-Lynch/config-renovate:default.json5"],
+  extends: ["github>code-is-magic/config-renovate:default.json5"],
   // Renovate ignores a path when it CONTAINS the pattern as a substring or when the glob matches, so a
   // bare "Dockerfile" would also hide docs/Dockerfile. A character class ("[D]ockerfile") is never a
   // substring of a real path, which leaves only the root-anchored glob match.

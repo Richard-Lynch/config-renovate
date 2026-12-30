@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-OWNER = "Richard-Lynch"
+OWNER = "code-is-magic"
 # Every owner this repo has lived under or will: the literals `check` looks for.
 KNOWN = ("Richard-Lynch", "code-is-magic")
 # The only files allowed to name OWNER (`set` rewrites them); this file and its test aside.
