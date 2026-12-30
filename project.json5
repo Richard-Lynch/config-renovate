@@ -20,7 +20,14 @@
       matchDepNames: ["/^gh:/"],
       overrideDatasource: "github-tags",
       overridePackageName: "{{{replace '^gh:' '' depName}}}",
-      // Our own template, not third-party code: the supply-chain cooldown does not apply (AU1).
+    },
+    {
+      // Our own templates, not third-party code: the supply-chain cooldown does not apply (AU1).
+      // Any other `gh:` template keeps it (tools/test_copier_rules.py). Both owners while the fleet
+      // moves to the org, as in default.json5's own-tools rule (the old one goes in cleanup C1), in any
+      // case (the trailing `i`), because GitHub owner names are case-insensitive.
+      matchManagers: ["copier"],
+      matchDepNames: ["/^gh:(Richard-Lynch|code-is-magic)//i"],
       minimumReleaseAge: null,
     },
     {
