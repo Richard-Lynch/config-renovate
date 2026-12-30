@@ -50,6 +50,17 @@ def token() -> str:
     return found
 
 
+def npx(*command: str) -> list[str]:
+    """`command` with the pinned Renovate on its PATH, under the Makefile's pinned Node (NPX)."""
+    return [
+        *os.environ.get("NPX", "npx --yes").split(),
+        "--package",
+        RENOVATE,
+        "--",
+        *command,
+    ]
+
+
 def extends(owner: str, at: str) -> list[str]:
     """The `extends` a consumer writes for every preset, at one commit (tools/owner.py's OWNER)."""
     return [f"github>{owner}/config-renovate:{preset}#{at}" for preset in PRESETS]
@@ -77,16 +88,7 @@ def main() -> int:
         )
         github = token()
         result = subprocess.run(
-            [
-                # the Makefile's pinned Node (`make lint` exports NPX)
-                *os.environ.get("NPX", "npx --yes").split(),
-                "--package",
-                RENOVATE,
-                "--",
-                "renovate",
-                "--platform=local",
-                "--dry-run=extract",
-            ],
+            npx("renovate", "--platform=local", "--dry-run=extract"),
             cwd=repo,
             env={
                 **os.environ,
@@ -102,8 +104,7 @@ def main() -> int:
     problems = [
         line
         for line in result.stdout.splitlines()
-        if line.startswith("{")
-        and json.loads(line).get("level", 0) >= WARN
+        if line.startswith("{") and json.loads(line).get("level", 0) >= WARN
     ]
     for line in problems:
         print(line, file=sys.stderr)
