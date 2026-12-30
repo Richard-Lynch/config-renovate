@@ -45,8 +45,20 @@ MALFORMED = {
     "_REF= inside another ARG's value": f"ARG OTHER=x_REF={'1' * 40}\n",
     "_REF= inside another ARG's value, after a second =": f"ARG OTHER=a=b_REF={'1' * 40}\n",
 }
-# A commit may be the last thing in the file, and lines may end in CRLF.
-ENDINGS = {
+# An ARG name may hold anything but whitespace and `=`. A commit may be the last thing in the file, and
+# lines may end in CRLF.
+WELL_FORMED = {
+    **{
+        f"the name {name}": f"{MARKER}ARG {name}={MARKED}\n"
+        for name in (
+            "TOOL_REF",
+            "tool_REF",
+            "tool-name_REF",
+            "tool.name_REF",
+            "2TOOL3_REF",
+            "tool/name+x_REF",
+        )
+    },
     "end of file": f"{MARKER}ARG TOOL_REF={MARKED}",
     "CRLF": f"{MARKER}ARG TOOL_REF={MARKED}\r\nRUN true\r\n",
 }
@@ -141,17 +153,18 @@ class DockerfilePins(unittest.TestCase):
 
     def test_only_a_whole_ref_and_commit_match(self) -> None:
         malformed = {f"bad{i}/Dockerfile": why for i, why in enumerate(MALFORMED)}
-        endings = {f"good{i}/Dockerfile": why for i, why in enumerate(ENDINGS)}
+        good = {f"good{i}/Dockerfile": why for i, why in enumerate(WELL_FORMED)}
         found = extract(
             {path: MARKER + MALFORMED[why] for path, why in malformed.items()}
-            | {path: ENDINGS[why] for path, why in endings.items()}
+            | {path: WELL_FORMED[why] for path, why in good.items()}
         )
         for path, why in malformed.items():
             with self.subTest(malformed=why):
                 self.assertNotIn(path, found)
-        for path, why in endings.items():
-            with self.subTest(ending=why):
-                self.assertEqual([p["currentDigest"] for p in found[path]], [MARKED])
+        for path, why in good.items():
+            with self.subTest(well_formed=why):
+                pins = found.get(path, [])
+                self.assertEqual([p["currentDigest"] for p in pins], [MARKED])
 
 
 if __name__ == "__main__":
