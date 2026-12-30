@@ -10,7 +10,16 @@ Shared Renovate presets.
 Project repos render `minimumReleaseAge` themselves from the template's `cooldown_days` constant.
 
 A pin Renovate can't otherwise see opts in with a marker on the line above it: a Dockerfile
-`ARG <NAME>_VERSION=...`, or a whole string literal in any Python file (tag and digest update together):
+`ARG <NAME>_VERSION=...`, a Dockerfile `ARG <NAME>_REF=<commit>` whose tag is in the marker, or a whole
+string literal in any Python file (tag and digest update together in the last two):
+
+```dockerfile
+# renovate: datasource=git-tags depName=<owner>/<repo> packageName=https://github.com/<owner>/<repo> version=v1.2.3
+ARG TOOL_REF=<40-character commit>
+```
+
+A repo with its own `customManagers` entry for that `_REF` form should remove it when it takes this
+preset version: Renovate adds the two lists together, so the pin would be extracted twice.
 
 ```python
 # renovate: datasource=docker depName=node

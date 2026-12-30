@@ -63,6 +63,17 @@
       ],
     },
     {
+      // A tool pinned by commit in a Dockerfile, with its tag in the marker; both are updated together:
+      //   # renovate: datasource=git-tags depName=o/r packageName=https://github.com/o/r version=v1.2.3
+      //   ARG TOOL_REF=<40-character commit>
+      // git-tags looks up a git URL: packageName, or depName when there is no packageName.
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)Dockerfile(\\.jinja)?$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>git-tags) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))? version=(?<currentValue>\\S+)\\s+ARG [^\\s=]+_REF=(?<currentDigest>[0-9a-f]{40})(?:\\s|$)",
+      ],
+    },
+    {
       // A pin in any Python file, opted in by the same marker on the line above a string literal:
       //   # renovate: datasource=docker depName=node
       //   IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"
