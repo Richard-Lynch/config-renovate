@@ -70,7 +70,7 @@
       customType: "regex",
       managerFilePatterns: ["/(^|/)Dockerfile(\\.jinja)?$/"],
       matchStrings: [
-        "# renovate: datasource=(?<datasource>git-tags) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))? version=(?<currentValue>\\S+)\\s+ARG \\S+_REF=(?<currentDigest>[0-9a-f]{40})",
+        "# renovate: datasource=(?<datasource>git-tags) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))? version=(?<currentValue>\\S+)\\s+ARG \\w+_REF=(?<currentDigest>[0-9a-f]{40})(?:\\s|$)",
       ],
     },
     {

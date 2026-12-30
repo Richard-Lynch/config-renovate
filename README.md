@@ -18,6 +18,9 @@ string literal in any Python file (tag and digest update together in the last tw
 ARG TOOL_REF=<40-character commit>
 ```
 
+A repo with its own `customManagers` entry for that `_REF` form should remove it when it takes this
+preset version: Renovate adds the two lists together, so the pin would be extracted twice.
+
 ```python
 # renovate: datasource=docker depName=node
 IMAGE = "node:24.22.3-alpine3.24@sha256:<digest>"

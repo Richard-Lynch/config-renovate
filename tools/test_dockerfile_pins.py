@@ -34,6 +34,22 @@ ARG COMMENTED_REF={UNMARKED}
 # renovate: datasource=pypi depName=wrong-source version=v4.0.0
 ARG WRONG_SOURCE_REF={WRONG_SOURCE}
 """
+MARKER = "# renovate: datasource=git-tags depName=https://github.com/someone/malformed version=v5.0.0\n"
+# Marked lines that are not `ARG <NAME>_REF=<40-character commit>`, whole value and whole name.
+MALFORMED = {
+    "one hex digit too many": f"ARG TOOL_REF={'1' * 41}\n",
+    "a sha256": f"ARG TOOL_REF={'1' * 64}\n",
+    "a letter after the commit": f"ARG TOOL_REF={'1' * 40}g\n",
+    "a suffix after the commit": f"ARG TOOL_REF={'1' * 40}-dirty\n",
+    "one hex digit too few": f"ARG TOOL_REF={'1' * 39}\n",
+    "_REF= inside another ARG's value": f"ARG OTHER=x_REF={'1' * 40}\n",
+    "_REF= inside another ARG's value, after a second =": f"ARG OTHER=a=b_REF={'1' * 40}\n",
+}
+# A commit may be the last thing in the file, and lines may end in CRLF.
+ENDINGS = {
+    "end of file": f"{MARKER}ARG TOOL_REF={MARKED}",
+    "CRLF": f"{MARKER}ARG TOOL_REF={MARKED}\r\nRUN true\r\n",
+}
 VERSION_PIN = {
     "datasource": "pypi",
     "depName": "example-tool",
@@ -122,6 +138,20 @@ class DockerfilePins(unittest.TestCase):
         text = json.dumps(self.found)
         self.assertNotIn(UNMARKED, text)
         self.assertNotIn(WRONG_SOURCE, text)
+
+    def test_only_a_whole_ref_and_commit_match(self) -> None:
+        malformed = {f"bad{i}/Dockerfile": why for i, why in enumerate(MALFORMED)}
+        endings = {f"good{i}/Dockerfile": why for i, why in enumerate(ENDINGS)}
+        found = extract(
+            {path: MARKER + MALFORMED[why] for path, why in malformed.items()}
+            | {path: ENDINGS[why] for path, why in endings.items()}
+        )
+        for path, why in malformed.items():
+            with self.subTest(malformed=why):
+                self.assertNotIn(path, found)
+        for path, why in endings.items():
+            with self.subTest(ending=why):
+                self.assertEqual([p["currentDigest"] for p in found[path]], [MARKED])
 
 
 if __name__ == "__main__":
