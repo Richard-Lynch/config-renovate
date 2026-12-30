@@ -27,7 +27,6 @@ FILES = (
     ".claude/skills/release/SKILL.md",
     "Makefile",
     "README.md",
-    "project.json5",
     "renovate.json5",
 )
 # Files that may carry a dual-owner line.

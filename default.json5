@@ -19,6 +19,16 @@
       groupName: "own tools",
       schedule: ["at any time"],
     },
+    {
+      // A consumer that pins these presets (`...:project.json5#vX.Y.Z`) is offered each release by the
+      // renovate-config manager, in a PR of its own that Renovate merges once the consumer's checks
+      // pass (README, Pinning a release). A group merges only when all of it may, hence its own group.
+      // After the own-tools rule, which already lifts its cooldown and schedule; both owners, as there.
+      matchManagers: ["renovate-config"],
+      matchPackageNames: ["/^(Richard-Lynch|code-is-magic)/config-renovate$/"],
+      groupName: "renovate preset",
+      automerge: true,
+    },
     { matchPackageNames: ["ruff", "pyrefly", "ty"], groupName: "python tooling" },
     { matchUpdateTypes: ["patch", "minor"], matchDepTypes: ["dependency-groups"], automerge: true },
     {
